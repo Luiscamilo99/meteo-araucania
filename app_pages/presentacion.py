@@ -17,6 +17,9 @@ TARJETAS = [
     ("Comparar modelos", "comparar", ":material/stacked_line_chart:",
      "Una variable a la vez: los 7 modelos, la banda del super-ensamble y lo observado. Debajo, qué modelo "
      "anduvo mejor en los últimos días (sesgo, error medio, correlación)."),
+    ("¿Qué modelo acierta?", "zona", ":material/travel_explore:",
+     "La habilidad de los 7 modelos contra lo observado, estación por estación: mapa por polígonos (sin "
+     "inventar valores entre estaciones) o campo interpolado, y MAE por zona con intervalo de confianza."),
     ("Lluvia", "lluvia", ":material/water_drop:",
      "Acumulado por estación sobre imagen satelital, histograma hora a hora, acumulado del evento y lluvia "
      "esperada cada 6 horas con ráfagas."),
@@ -31,30 +34,33 @@ TARJETAS = [
      "fondo, y rosas de viento de cada modelo contra lo observado."),
 ]
 
-st.markdown(f"""
-<div style="position:relative;border-radius:18px;padding:3rem 2.4rem 2.4rem;margin:.4rem 0 1.4rem;color:white;
-        background:linear-gradient(115deg,rgba(0,32,80,.90) 30%,rgba(0,64,144,.40)),
-                   url('{FOTO_PORTADA}') center 60%/cover;">
-  <div style="font-size:.85rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85">
-    Monitor meteorológico de La Araucanía</div>
-  <div style="font-size:2.9rem;font-weight:800;line-height:1.1;margin:.35rem 0 .8rem">MetGeo Araucanía</div>
-  <div style="font-size:1.15rem;max-width:46rem;opacity:.95;line-height:1.5">
-Estaciones locales, modelos globales y verificación de pronósticos en un solo lugar.</div>
-  <div style="display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem">
-{"".join(f'<span style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);'
-         f'border-radius:999px;padding:.35rem .9rem;font-size:.92rem"><b>{a}</b> {b}</span>'
-         for a, b in [(str(len(F.SITIOS)), "sitios de observación"), ("7", "variables"), ("7", "modelos globales"),
-                      ("143", "miembros de ensamble"), ("cada hora", "se actualiza")])}
-  </div>
-  <div style="position:absolute;right:1rem;bottom:.6rem;font-size:.72rem;opacity:.7">Imagen: Esri World Imagery, La Araucanía</div>
-</div>""", unsafe_allow_html=True)
-
-# --- ahora mismo
-st.subheader("Ahora mismo", icon=":material/schedule:", anchor=False)
-c = C.controles(por_comuna=True)
+c = C.controles(por_comuna=True)  # comuna y sitio, en la barra lateral
 sitio, ahora, metar, pron, avisos = c.sitio, c.ahora, c.metar, c.pron, c.avisos
 origen_pron, observado, det_var = c.origen_pron, c.observado, c.det_var
-C.metricas_ahora(c)
+
+# portada en dos columnas: la presentación a la izquierda y el «ahora» a la derecha
+col_portada, col_ahora = st.columns([1.8, 1], gap="large", vertical_alignment="top")
+with col_portada:
+    st.markdown(f"""
+    <div style="position:relative;border-radius:18px;padding:2.4rem 2.1rem 2rem;margin:.2rem 0 1rem;color:white;
+            background:linear-gradient(115deg,rgba(14,16,19,.93) 28%,rgba(255,122,26,.40) 76%,rgba(255,90,54,.22)),
+                       url('{FOTO_PORTADA}') center 60%/cover;">
+      <div style="font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;opacity:.85">
+        Monitor meteorológico de La Araucanía</div>
+      <div style="font-size:2.35rem;font-weight:800;line-height:1.1;margin:.3rem 0 .7rem">Meteo Araucanía</div>
+      <div style="font-size:1.05rem;max-width:40rem;opacity:.95;line-height:1.5">
+    Estaciones locales, modelos globales y verificación de pronósticos en un solo lugar.</div>
+      <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.2rem">
+    {"".join(f'<span style="background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);'
+             f'border-radius:999px;padding:.3rem .8rem;font-size:.85rem"><b>{a}</b> {b}</span>'
+             for a, b in [(str(len(F.SITIOS)), "sitios de observación"), ("7", "variables"), ("7", "modelos globales"),
+                          ("143", "miembros de ensamble"), ("cada hora", "se actualiza")])}
+      </div>
+      <div style="position:absolute;right:1rem;bottom:.5rem;font-size:.7rem;opacity:.7">Imagen: Esri World Imagery, La Araucanía</div>
+    </div>""", unsafe_allow_html=True)
+with col_ahora:
+    st.subheader("Ahora mismo", icon=":material/schedule:", anchor=False)
+    C.metricas_ahora(c, compacto=True)
 ahora_h = pd.Timestamp(ahora).floor("h")
 prox = lambda df: df[(df.index > ahora_h) & (df.index <= ahora_h + pd.Timedelta(hours=24))]  # noqa: E731
 temp = det_var("temperatura")
@@ -79,17 +85,17 @@ if not temp.empty:
     if pron["pp"] is not None:
         q = F.percentiles(ventana(pron["pp"]))
         fp.add_trace(go.Bar(x=q.index - pd.Timedelta(minutes=30), y=q.p50, width=3.6e6 * 0.85,
-                            marker_color="#6FA3D2", name="lluvia esperada (mm/h)", opacity=.45),
+                            marker_color="#5AA9E6", name="lluvia esperada (mm/h)", opacity=.45),
                      secondary_y=True)
     # lluvia observada encima, más angosta y opaca, para contrastarla con la esperada
     ll_obs = observado(sitio, "precipitacion")
     if ll_obs is not None:
         ll_obs = ll_obs[ll_obs.index > ahora_h - pd.Timedelta(hours=24)]
         fp.add_trace(go.Bar(x=ll_obs.index - pd.Timedelta(minutes=30), y=ll_obs.values, width=3.6e6 * 0.5,
-                            marker_color="#1F4E8C", name="lluvia observada (mm/h)", opacity=.9),
+                            marker_color="#2E77B8", name="lluvia observada (mm/h)", opacity=.9),
                      secondary_y=True)
     tv = ventana(temp).median(axis=1)
-    fp.add_trace(go.Scatter(x=tv.index, y=tv.values, line=dict(color="#d6604d", width=3),
+    fp.add_trace(go.Scatter(x=tv.index, y=tv.values, line=dict(color="#FF7A5C", width=3),
                             name="temperatura pronosticada (°C)"), secondary_y=False)
     o = observado(sitio, "temperatura")
     if o is not None:
@@ -110,14 +116,21 @@ if not temp.empty:
     C.grafico(fp, "ayer_hoy_3dias", key="adelanto")
     st.caption("El sitio se cambia arriba, en «Sitio». La línea punteada roja marca la hora actual.")
 
-# --- qué se puede hacer
+# --- qué se puede hacer: rejilla de tres columnas y dos filas, numerada
 st.subheader("Qué puedes hacer aquí", icon=":material/explore:", anchor=False)
-cols = st.columns(len(TARJETAS))
-for col, (nombre, archivo, icono, texto) in zip(cols, TARJETAS):
-    with col.container(border=True, height=270):
-        st.markdown(f"**{nombre}**")
-        st.caption(texto)
-        st.page_link(f"app_pages/{archivo}.py", label="Abrir", icon=icono, width="stretch")
+for inicio in range(0, len(TARJETAS), 3):
+    trozo = TARJETAS[inicio:inicio + 3]
+    for columna, (numero, (nombre, archivo, icono, texto)) in zip(
+            st.columns(3, gap="medium"), enumerate(trozo, start=inicio + 1)):
+        with columna.container(border=True, height=255):
+            st.markdown(
+                f'<div style="font-family:Barlow Condensed,sans-serif;font-size:.8rem;letter-spacing:.18em;'
+                f'color:#FF7A1A">{numero:02d}</div>'
+                f'<div style="font-family:Barlow Condensed,sans-serif;font-size:1.22rem;font-weight:700;'
+                f'letter-spacing:.05em;text-transform:uppercase;margin:.05rem 0 .35rem">{nombre}</div>',
+                unsafe_allow_html=True)
+            st.caption(texto)
+            st.page_link(f"app_pages/{archivo}.py", label="Abrir", icon=icono, width="stretch")
 
 # --- cómo funciona
 st.subheader("Cómo funciona", icon=":material/settings_suggest:", anchor=False)
@@ -154,10 +167,10 @@ with col_pasos:
     ]:
         st.markdown(
             f'<div style="display:flex;gap:1rem;align-items:flex-start;margin-bottom:1.1rem">'
-            f'<div style="flex:0 0 2.4rem;height:2.4rem;border-radius:50%;background:#004090;color:white;'
+            f'<div style="flex:0 0 2.4rem;height:2.4rem;border-radius:50%;background:linear-gradient(135deg,#FF7A1A,#FF3D2E);color:#14110E;'
             f'font-weight:800;display:flex;align-items:center;justify-content:center">{n}</div>'
             f'<div><div style="font-weight:700;font-size:1.05rem">{titulo}</div>'
-            f'<div style="color:#444;line-height:1.5">{texto}</div></div></div>', unsafe_allow_html=True)
+            f'<div style="color:#B9C0C9;line-height:1.5">{texto}</div></div></div>', unsafe_allow_html=True)
 
 # --- fuentes y advertencias
 st.subheader("Fuentes y advertencias", icon=":material/fact_check:", anchor=False)
@@ -184,16 +197,8 @@ col_c.markdown("""
 - Es una herramienta de divulgación: **no reemplaza los avisos de SENAPRED ni de la DMC**.
 """)
 
-# --- autoría
+# --- procedencia de los datos mostrados
 st.space("medium")
-with st.container(horizontal=True, vertical_alignment="center", gap="large"):
-    st.image(str(C.LOGO_COMPLETO), width=300)
-    st.markdown("Hecho por **Bruno Herrera** · MetGeo Spa")
-    with st.container(horizontal=True, gap="small", width="content"):
-        st.link_button("Suscríbete al newsletter", C.NEWSLETTER, icon=":material/mail:", type="primary")
-        st.link_button("metgeo.cl", C.METGEO, icon=":material/public:")
-        st.link_button("Instagram @metgeo.spa", C.INSTAGRAM, icon=":material/photo_camera:")
-        st.link_button("LinkedIn MetGeo Spa", C.LINKEDIN, icon=":material/work:")
 st.caption(f"Consultado el {ahora:%d/%m/%Y %H:%M} (hora de Chile) · pronóstico: "
            f"{origen_pron or 'no disponible'}.")
 for v in C.VARS_VIPNET:

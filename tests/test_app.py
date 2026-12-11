@@ -11,7 +11,7 @@ from streamlit.testing.v1 import AppTest
 
 import fuentes as F
 
-PAGINAS = ["presentacion", "comparar", "lluvia", "meteograma", "mapa", "superficie"]
+PAGINAS = ["presentacion", "comparar", "lluvia", "meteograma", "mapa", "superficie", "zona"]
 ENTRADA = "../streamlit_app.py"
 TIEMPO = 300  # la primera corrida descarga todo
 

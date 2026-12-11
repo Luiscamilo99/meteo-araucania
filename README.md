@@ -1,15 +1,14 @@
-# MetGeo Araucanía
+# Meteo Araucanía
 
 Monitor meteorológico de la Región de La Araucanía.
-
-**App en línea: [metgeo-araucania.streamlit.app](https://metgeo-araucania.streamlit.app/)** ·
-por Bruno Herrera · MetGeo Spa ([github.com/Heszo](https://github.com/Heszo))
 
 App Streamlit que junta en un solo lugar lo **observado** en todas las estaciones públicas de La Araucanía
 y lo **pronosticado** por 7 modelos globales y un super-ensamble de 143 miembros, para lluvia, temperatura,
 humedad, viento, ráfagas, dirección del viento y presión. Sirve para ver qué viene y, sobre todo,
-para **comparar modelos entre sí y contra la observación**. Es la versión regional de
-[MetGeo Concepción](https://github.com/Heszo/monitor-meteo-concepcion): mismos modelos y vistas, otra red.
+para **comparar modelos entre sí y contra la observación**, y para ver en qué zona acierta cada uno.
+
+Interfaz propia: tema oscuro «humo y brasas», tipografía condensada en títulos y cifras, navegación
+lateral y mapas de habilidad por estación.
 
 Se actualiza sola y no necesita claves ni base de datos: las observaciones se descargan al abrir la app
 (caché de 15 minutos) y los pronósticos los publica cada hora una GitHub Action (ver más abajo).
@@ -24,6 +23,7 @@ Se actualiza sola y no necesita claves ni base de datos: las observaciones se de
 | **Meteograma** | Las 6 variables apiladas en un mismo eje de tiempo, para un modelo o la mediana de los modelos elegidos. |
 | **Mapa de estaciones** | Última medición (o lluvia acumulada en las últimas N horas) de cada estación sobre imagen satelital, con los límites comunales. Al elegir una comuna el mapa se acerca a ella, la resalta y la tabla muestra sus estaciones (o la más cercana, si no tiene). |
 | **Mapas de superficie** | *Viento y campos*: el viento de 10 m de un modelo (o la mediana de los 7) animado con partículas ([leaflet-velocity](https://github.com/onaci/leaflet-velocity)) sobre un fondo de viento, ráfaga, temperatura, presión o lluvia. El mapa recibe todas las horas de una vez y se recorre en el navegador (barra de tiempo y ▶), sin recargar la página; el cuadro tiene la proporción de la grilla y no se sale de ella. En las horas pasadas, las estaciones se pintan con lo observado en la misma escala, para compararlas con el modelo. *Rosas de viento*: la rosa de cada modelo junto a la del METAR en las mismas horas (o las de los próximos días), con dirección predominante, velocidad media y error medio de dirección. |
+| **¿Qué modelo acierta?** | Habilidad de los 7 modelos contra lo observado, estación por estación, en las horas ya ocurridas. Dos vistas: por zona, con cada estación mandando sólo en su polígono de Voronoi (sin inventar valores entre estaciones) y en gris cuando los modelos no se distinguen; o campo interpolado (IDW) del MAE de un modelo, oculto a más de 70 km de una estación. Debajo, MAE por zona (costa, valle, cordillera) con intervalo del ganador, calculado remuestreando días y estaciones —no horas— porque las horas seguidas están correlacionadas. |
 
 Cada gráfico tiene debajo los botones **PNG** y **PDF** para guardarlo: PNG a doble resolución o PDF
 vectorial, con fondo blanco y la fuente de los datos. La imagen se genera al hacer clic (tarda 2–4 s)
@@ -124,7 +124,7 @@ actualiza_pronosticos.py   baja los pronósticos de todos los sitios (lo corre l
 tests/                     pruebas de humo con st.testing.AppTest
 .github/workflows/         Actions: pronósticos cada hora y pruebas en cada push
 .streamlit/                tema, archivos estáticos y configuración de la caché
-static/                    imagen de portada (Esri World Imagery), logos de MetGeo y límites comunales (GeoJSON)
+static/                    imagen de portada (Esri World Imagery), marca y límites comunales (GeoJSON)
 requirements.txt           dependencias de Python
 packages.txt               dependencias del sistema en Streamlit Cloud (chromium, para exportar PNG/PDF)
 ```
@@ -170,18 +170,21 @@ Para usar una copia local de los pronósticos (por ejemplo, recién generada con
 
 ## Publicar
 
-1. Crear el repositorio `Heszo/monitor-meteo-araucania` en GitHub y subir la rama `main`
+1. Crear el repositorio `Luiscamilo99/meteo-araucania` en GitHub y subir la rama `main`
    (la app lee los pronósticos de su rama `datos`; si el repositorio tiene otro nombre, cambiar `REPO`
    en `fuentes.py`).
 2. En *Settings* → *Actions* → *General*, dar permiso de escritura a `GITHUB_TOKEN` y lanzar a mano
    *Actualizar pronósticos* una vez para crear la rama `datos`.
 3. En [share.streamlit.io](https://share.streamlit.io): *Create app* → este repositorio, rama `main`,
-   archivo `app.py`, URL `metgeo-araucania.streamlit.app` → *Deploy*.
+   archivo `app.py` → *Deploy*.
 
 La app se duerme tras unos días sin visitas; la Action la visita en cada corrida para mantenerla despierta.
 
-## Autoría y licencia
+## Licencia
 
-Bruno Herrera · MetGeo Spa · [github.com/Heszo](https://github.com/Heszo). Código bajo licencia [MIT](LICENSE).
-Logos de MetGeo Spa: todos los derechos reservados, no incluidos en la licencia MIT.
+Código bajo licencia [MIT](LICENSE): conserva el aviso de copyright original del proyecto en el que se
+basa. La marca de esta app —la lupa con la nube, generada con `.tools/haz_marca.py`— no proviene de ese
+proyecto.
+
 Imagen de portada: Esri World Imagery (Esri, Maxar, Earthstar Geographics y la comunidad de usuarios SIG).
+Los datos observados son de VIPNet (DGA/MOP) y del METAR SCQP (NOAA AWC); los pronósticos, de Open-Meteo.

@@ -21,7 +21,7 @@ import pandas as pd
 import requests
 
 ZONA = ZoneInfo("America/Santiago")
-UA = {"User-Agent": "monitor-meteo-araucania (divulgación; github.com/Heszo)"}
+UA = {"User-Agent": "meteo-araucania (divulgación; github.com/Luiscamilo99)"}
 URL_VIPNET = "https://vipnet.mop.gob.cl/v1/vipnet/estacion/valores"
 URL_METAR = "https://aviationweather.gov/api/data/metar"
 URL_OM = "https://api.open-meteo.com/v1/forecast"
@@ -50,13 +50,13 @@ VARIABLES = {
 }
 
 MODELOS = {
-    "gfs_seamless": ("GFS", "NOAA", "#1f77b4"),
-    "ecmwf_ifs025": ("IFS", "ECMWF", "#d62728"),
-    "icon_seamless": ("ICON", "DWD", "#2ca02c"),
-    "gem_seamless": ("GEM", "Canadá", "#9467bd"),
-    "jma_seamless": ("GSM", "JMA", "#8c564b"),
-    "ukmo_seamless": ("UM", "UK Met Office", "#e377c2"),
-    "meteofrance_seamless": ("ARPEGE", "Météo-France", "#ff7f0e"),
+    "gfs_seamless": ("GFS", "NOAA", "#4C9BE8"),
+    "ecmwf_ifs025": ("IFS", "ECMWF", "#FF6B3D"),
+    "icon_seamless": ("ICON", "DWD", "#2FD09B"),
+    "gem_seamless": ("GEM", "Canadá", "#B98CFF"),
+    "jma_seamless": ("GSM", "JMA", "#F5C451"),
+    "ukmo_seamless": ("UM", "UK Met Office", "#FF85B3"),
+    "meteofrance_seamless": ("ARPEGE", "Météo-France", "#9FE04A"),
 }
 ENSAMBLES = ["gfs_seamless", "ecmwf_ifs025", "icon_seamless", "gem_global"]  # 31+51+40+21 = 143
 
@@ -239,7 +239,7 @@ def _nodos():
 
 
 NODO = _nodos()  # id de sitio -> id de la estación cuyo ensamble usa
-GRUPOS = {"costa": "#00797C", "valle": "#E0701A", "cordillera": "#6B3FA0"}
+GRUPOS = {"costa": "#38BDF8", "valle": "#FBBF24", "cordillera": "#C084FC"}
 SIGLA = {"metar": "DMC", "vipnet": "DGA"}  # quién opera la estación, para las etiquetas
 
 
@@ -370,7 +370,7 @@ def metar(estacion="SCQP", horas=72):
 # con otras apps y suele estar agotada (HTTP 429), así que la app lee los pronósticos que una GitHub
 # Action publica cada hora en la rama "datos" (ver actualiza_pronosticos.py) y solo consulta en vivo
 # si esa copia falta o está vieja.
-REPO = "Heszo/monitor-meteo-araucania"
+REPO = "Luiscamilo99/meteo-araucania"
 URL_PUBLICADOS = os.environ.get("MONITOR_DATOS", f"https://raw.githubusercontent.com/{REPO}/datos")  # URL o carpeta
 DIAS_PUBLICADOS = 7  # pasado y futuro guardados en la copia publicada (el máximo de la barra lateral)
 

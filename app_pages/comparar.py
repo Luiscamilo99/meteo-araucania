@@ -51,7 +51,7 @@ if banda is not None:
         fig.add_trace(go.Scatter(x=np.r_[x, x[::-1]], y=np.r_[banda.p90, banda.p10[::-1]], fill="toself",
                                  fillcolor=BANDA, line=dict(width=0), name="super-ensamble p10–p90",
                                  hoverinfo="skip"))
-    fig.add_trace(go.Scatter(x=x, y=banda.p50, line=dict(color="#56708f", width=1.5, dash="dash", shape=forma),
+    fig.add_trace(go.Scatter(x=x, y=banda.p50, line=dict(color="#8FB0CC", width=1.5, dash="dash", shape=forma),
                              name="super-ensamble mediana"))
 if histograma and obs is not None and len(obs):
     fig.add_trace(go.Bar(x=obs.index - pd.Timedelta(minutes=30), y=obs.values, width=3.6e6 * 0.85,
@@ -105,7 +105,7 @@ if obs is not None and len(obs) and not acumular:
             {"Correlación": st.column_config.NumberColumn(format="%.2f")})
         fb = go.Figure(go.Bar(
             x=tabla.mae, y=tabla.Modelo, orientation="h",
-            marker_color=[F.MODELOS[m][2] if m in F.MODELOS else "#56708f" for m in tabla.modelo],
+            marker_color=[F.MODELOS[m][2] if m in F.MODELOS else "#8FB0CC" for m in tabla.modelo],
             text=[f"{v:.{dec}f}" for v in tabla.mae], textposition="outside"))
         fb.update_layout(title=f"Error absoluto medio ({V['unidad']}) · menor es mejor", height=300,
                          margin=dict(l=10, r=30, t=40, b=10), yaxis=dict(autorange="reversed"))

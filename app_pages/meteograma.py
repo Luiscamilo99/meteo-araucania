@@ -24,7 +24,7 @@ titulos = {"temperatura": "Temperatura (°C)", "humedad": "Humedad relativa (%)"
            "presion": "Presión al nivel del mar (hPa)", "precipitacion": "Precipitación (mm/h)"}
 fm = make_subplots(rows=len(filas), cols=1, shared_xaxes=True, vertical_spacing=0.045,
                    subplot_titles=[titulos[f] for f in filas])
-fm.update_annotations(x=0, xanchor="left", font=dict(size=13, color="#333"))
+fm.update_annotations(x=0, xanchor="left", font=dict(size=13, color="#E9E6E1"))
 color_mod = "#1F5A96" if fuente_mod == "mediana" else F.MODELOS[fuente_mod][2]
 etiqueta_mod = "mediana de modelos" if fuente_mod == "mediana" else F.MODELOS[fuente_mod][0]
 

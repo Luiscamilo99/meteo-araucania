@@ -91,14 +91,14 @@ PAGINA = """<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="__LEAFLET__/leaflet.css"><link rel="stylesheet" href="__VELOCITY__/leaflet-velocity.min.css">
 <script src="__LEAFLET__/leaflet.js"></script><script src="__VELOCITY__/leaflet-velocity.min.js"></script>
 <style>
-html,body{margin:0;overflow:hidden;font-family:"Source Sans Pro",sans-serif;color:#31333F}
-#m{width:100%;aspect-ratio:__ASPECTO__;border-radius:8px;background:#e8e8e8}
-.caja{background:rgba(20,24,32,.8);color:#fff;border-radius:8px;padding:6px 10px;font-size:12px}
+html,body{margin:0;overflow:hidden;font-family:"Source Sans Pro",sans-serif;color:#E9E6E1}
+#m{width:100%;aspect-ratio:__ASPECTO__;border-radius:8px;background:#11141A}
+.caja{background:rgba(16,19,24,.88);color:#E9E6E1;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 10px;font-size:12px}
 .titulo{font-size:13px;font-weight:700}
 .barra{display:flex;align-items:center;gap:10px;padding:10px 2px 4px}
-.barra button{border:1px solid #d0d0d8;background:#fff;border-radius:8px;width:38px;height:32px;cursor:pointer;
-  font-size:15px;color:#004090}
-.barra input{flex:1;accent-color:#004090}
+.barra button{border:1px solid #2B313B;background:#171A20;border-radius:8px;width:38px;height:32px;cursor:pointer;
+  font-size:15px;color:#FF7A1A}
+.barra input{flex:1;accent-color:#FF7A1A}
 .barra span{min-width:150px;font-size:14px;text-align:right}
 .leaflet-control-velocity{background:rgba(20,24,32,.8)!important;color:#fff!important;font-size:12px}
 </style></head><body>
@@ -358,7 +358,7 @@ with tab_rosa:
                                           showlegend=k == 0,
                                           hovertemplate=f"{nombre}<br>%{{theta}} · {etiqueta}: %{{r:.1f}} %"
                                                         "<extra></extra>"), row=fila, col=col)
-        fig.update_polars(radialaxis=dict(range=[0, r_max * 1.05], ticksuffix=" %", tickfont=dict(size=9, color="#777"),
+        fig.update_polars(radialaxis=dict(range=[0, r_max * 1.05], ticksuffix=" %", tickfont=dict(size=9, color="#9AA3AE"),
                                           angle=45, tickangle=45, nticks=4, showline=False),
                           angularaxis=dict(direction="clockwise", rotation=90, tickfont=dict(size=10)),
                           bargap=0.05)

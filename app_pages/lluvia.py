@@ -17,8 +17,8 @@ observado, recorta, det_var = c.observado, c.recorta, c.det_var
 
 ESCALA_LLUVIA = [(25, "#FFF3B0"), (50, "#B8E186"), (75, "#41B6C4"), (100, "#2C7FB8"), (150, "#8856A7"),
                  (np.inf, "#E7298A")]
-NIVELES_6H = [(10, "débil", "#9DBFDD"), (25, "moderada", "#6FA3D2"), (np.inf, "fuerte", "#1F4E8C")]
-AZUL = "#1F5A96"
+NIVELES_6H = [(10, "débil", "#A8C8E8"), (25, "moderada", "#6FA3D2"), (np.inf, "fuerte", "#3E8FD6")]
+AZUL = "#4FA3E0"
 
 lluvia_obs, av = C.vipnet_seguro("precipitacion")
 avisos.extend(av)
@@ -285,15 +285,15 @@ if P is not None and not P.empty:
                            f'{"–%.0f" % max(v) if round(min(v)) != round(max(v)) else ""}</span>')
         fin_h = "24" if b1.hour == 0 else f"{b1:%H}"
         html.append(
-            f'<div style="flex:1 1 92px;max-width:130px;border:{"2px solid " + ROJO if actual else "1px solid #D6D2CA"};'
+            f'<div style="flex:1 1 92px;max-width:130px;border:{"2px solid " + ROJO if actual else "1px solid #2B313B"};'
             f'border-radius:10px;padding:8px 6px;text-align:center;opacity:{.55 if pasado_b else 1};'
             f'font-family:sans-serif">'
             f'<div style="font-weight:700">{DIAS[b0.weekday()].capitalize()} {b0.day}</div>'
-            f'<div style="font-size:12px;color:#666">{b0:%H}–{fin_h} h</div>'
+            f'<div style="font-size:12px;color:#9AA3AE">{b0:%H}–{fin_h} h</div>'
             f'<div style="font-size:26px;font-weight:800;color:{color}">{q50:.0f}</div>'
-            f'<div style="font-size:11px;color:#666">mm · {q10:.0f}–{q90:.0f}</div>'
+            f'<div style="font-size:11px;color:#9AA3AE">mm · {q10:.0f}–{q90:.0f}</div>'
             f'<div style="font-size:11px;margin-top:4px;font-weight:700">{obs_txt}</div>'
-            + (f'<div style="font-size:11px;color:#5B4B8A">ráfaga {rf:.0f} km/h</div>'
+            + (f'<div style="font-size:11px;color:#C6B4E8">ráfaga {rf:.0f} km/h</div>'
                if rf is not None and not np.isnan(rf) and not pasado_b else "")
             + (f"<div style='font-size:10px;color:white;background:{ROJO};border-radius:4px;margin-top:4px'>"
                "AHORA</div>" if actual else "")

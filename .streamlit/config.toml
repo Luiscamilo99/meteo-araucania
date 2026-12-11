@@ -1,6 +1,14 @@
 [theme]
-base = "light"
-primaryColor = "#004090"     # azul del logo MetGeo
+# Identidad «humo y brasas»: carbón de fondo, ceniza como texto, brasa como acento.
+# Los mapas van sobre imagen satelital, así que el contraste alto importa más que el adorno.
+base = "dark"
+primaryColor = "#FF7A1A"            # brasa: enlaces, botones, controles activos
+backgroundColor = "#0E1013"         # humo
+secondaryBackgroundColor = "#171A20"  # carbón (widgets, tarjetas)
+textColor = "#E9E6E1"               # ceniza
+borderColor = "#2B313B"
+linkColor = "#FFB03A"               # ámbar
+baseRadius = "0.6rem"
 
 [client]
 toolbarMode = "minimal"      # sin el botón Deploy ni el menú ⋮
